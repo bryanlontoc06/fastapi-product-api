@@ -1,0 +1,195 @@
+# 🚀 FastAPI + MySQL Setup Guide
+
+## 📌 Prerequisites
+
+Make sure installed ang mga ito:
+
+```
+python --version
+node --version
+```
+
+---
+
+## 🐍 Virtual Environment Setup
+
+1. Create virtual environment:
+
+```
+python -m venv .venv
+```
+
+2. Activate virtual environment:
+
+```
+. .venv/Scripts/activate
+```
+
+3. Verify installed packages:
+
+```
+pip list
+```
+
+4. Upgrade pip:
+
+```
+py -m pip install --upgrade pip
+```
+
+---
+
+## ⚡ Install FastAPI & Uvicorn
+
+```
+py -m pip install "fastapi[standard]"
+```
+
+---
+
+## 🧠 Basic FastAPI App
+
+1. Create file: `main.py`
+
+2. Add code:
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def greet():
+    return {"message": "Hello, World!"}
+```
+
+3. Run server:
+
+```
+uvicorn main:app --reload
+```
+
+or
+
+```
+fastapi run
+```
+
+4. Open in browser:
+
+```
+http://localhost:8000/docs
+```
+
+---
+
+## 🛢️ MySQL Database Setup
+
+### Create Database & User
+
+```
+CREATE DATABASE fastapi_db;
+
+CREATE USER 'fastapi'@'localhost' IDENTIFIED WITH mysql_native_password BY 'fastapi123';
+
+GRANT ALL PRIVILEGES ON fastapi_db.* TO 'fastapi'@'localhost';
+
+FLUSH PRIVILEGES;
+```
+
+---
+
+### 📋 View MySQL Users
+
+```
+SELECT User, Host, plugin FROM mysql.user;
+```
+
+---
+
+### 🔐 Change Authentication Plugin
+
+```
+ALTER USER 'fastapi'@'localhost'
+IDENTIFIED WITH caching_sha2_password BY 'admin';
+
+FLUSH PRIVILEGES;
+```
+
+---
+
+### 🔑 Change Password
+
+```
+ALTER USER 'fastapi'@'localhost'
+IDENTIFIED BY 'newpass123!';
+
+FLUSH PRIVILEGES;
+```
+
+---
+
+## ⚙️ Database Configuration (SQLAlchemy)
+
+```python
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+db_url = "mysql+pymysql://fastapi:admin@localhost:3306/fastapi_db"
+
+engine = create_engine(
+    db_url,
+    echo=True,
+    future=True
+)
+
+session = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+```
+
+---
+
+## 🧱 Database Schema (Model)
+
+```python
+from sqlalchemy import Float, Integer, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+class Base(DeclarativeBase):
+    pass
+
+class Product(Base):
+    __tablename__ = "products"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str] = mapped_column(String(500))
+    price: Mapped[float] = mapped_column(Float)
+    quantity: Mapped[int] = mapped_column(Integer)
+```
+
+---
+
+## 🧩 Notes / Tips
+
+* Use `Mapped[]` for better type support (SQLAlchemy 2.0)
+* Use `Annotated` for FastAPI dependencies
+* Always use virtual environment
+* Use `HTTPException` for proper error handling
+* Use `/docs` for testing APIs (Swagger UI)
+
+---
+
+## ✅ Next Steps
+
+* Create CRUD endpoints (GET, POST, PUT, DELETE)
+* Connect frontend (React / UI)
+* Add validation (Pydantic schemas)
+* Improve project structure (services, routers)
+
+---
+
+🔥 You now have a complete FastAPI + MySQL setup!
